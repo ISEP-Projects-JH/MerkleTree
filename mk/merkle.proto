@@ -1,0 +1,60 @@
+syntax = "proto3";
+
+package logservice;
+
+service LogService {
+    rpc GetRoot(Empty) returns (RootReply);
+    rpc GetSize(Empty) returns (SizeReply);
+
+    rpc Append(EventRequest) returns (AppendReply);
+
+    rpc GetAuditPath(AuditRequest) returns (AuditReply);
+
+    rpc GetConsistencyProof(ConsistencyRequest) returns (ConsistencyReply);
+}
+
+message Empty {}
+
+message EventRequest {
+    string event = 1;
+}
+
+message AppendReply {
+    uint64 new_size = 1;
+    bytes new_root = 2;
+}
+
+message RootReply {
+    bytes root = 1;
+}
+
+message SizeReply {
+    uint64 size = 1;
+}
+
+message AuditRequest {
+    uint64 index = 1; // 1-based index
+}
+
+message AuditNode {
+    bytes hash = 1;
+    string direction = 2;  // "left" or "right"
+}
+
+message AuditReply {
+    repeated AuditNode path = 1;
+}
+
+message ConsistencyRequest {
+    uint64 old_size = 1;
+}
+
+message ProofBlock {
+    uint64 begin = 1;
+    uint64 end = 2;
+    bytes hash = 3;
+}
+
+message ConsistencyReply {
+    repeated ProofBlock blocks = 1;
+}
